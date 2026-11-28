@@ -1,0 +1,8 @@
+#!/bin/sh
+sudo -n /usr/local/sbin/touchpad-toggle
+for n in /sys/class/input/input*/name; do
+  if [ "$(cat "$n")" = "ASUF1204:00 2808:0202 Touchpad" ]; then
+    if [ "$(cat "$(dirname "$n")/inhibited")" = 1 ]; then v=0; else v=100; fi
+    timeout 1 sh -c "echo $v > \"$XDG_RUNTIME_DIR/wob.sock\""
+  fi
+done

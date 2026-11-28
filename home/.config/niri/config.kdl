@@ -126,7 +126,7 @@ spawn-at-startup "gentoo-pipewire-launcher"
 environment {
     XDG_DATA_DIRS "@HOME@/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share"
 }
-spawn-at-startup "@HOME@/.local/bin/eww" "open-many" "media" "sysinfo"
+spawn-at-startup "eww" "open-many" "media" "sysinfo"
 spawn-at-startup "sh" "-c" "rm -f $XDG_RUNTIME_DIR/wob.sock; mkfifo $XDG_RUNTIME_DIR/wob.sock; tail -f $XDG_RUNTIME_DIR/wob.sock | wob"
 spawn-at-startup "sh" "-c" "$HOME/.local/bin/kbd-watch.sh"
 spawn-at-startup "swayidle" "-w" "timeout" "900" "swaylock -f" "timeout" "1200" "niri msg action power-off-monitors" "before-sleep" "swaylock -f"
