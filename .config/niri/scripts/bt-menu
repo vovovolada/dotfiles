@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Bluetooth picker: fuzzel + bluetoothctl.  Connect / disconnect / pair / scan.
+APP="Bluetooth"
+. "$HOME/.config/niri/scripts/menu-lib.sh"
+BT=bluetoothctl
+refresh() { pkill -RTMIN+8 waybar 2>/dev/null; }
+
+command -v $BT >/dev/null || { note "bluetoothctl missing" "emerge net-wireless/bluez (USE=cli)"; exit 1; }
+show=$($BT show 2>&1)
+if ! grep -q 'Controller' <<<"$show"; then
+  note "No Bluetooth adapter found" "Is the bluetooth service running? rfkill blocked? kernel/firmware?"
+  exit 1
+fi
+
+if ! grep -q 'Powered: yes' <<<"$show"; then
+  rfkill unblock bluetooth 2>/dev/null
+  LINE=("⏻  Turn Bluetooth on")
+  pick "Bluetooth ❯ " 1 >/dev/null || exit 0
+  $BT power on >/dev/null; refresh; sleep 1; exec "$0"
+fi
+
+declare -a KIND ST MAC NAME LINE
+declare -a Cn Pn Nn
+add() { KIND+=("$1"); ST+=("$2"); MAC+=("$3"); NAME+=("$4"); LINE+=("$5"); }
+
+while read -r _ mac name; do
+  [ -n "$mac" ] || continue
+  info=$($BT info "$mac" 2>/dev/null)
+  bat=$(sed -n 's/.*Battery Percentage:.*(\([0-9]*\)).*/\1/p' <<<"$info")
+  if   grep -q 'Connected: yes' <<<"$info"; then Cn+=("connected|$mac|$name|${bat:+ ($bat%)}")
+  elif grep -q 'Paired: yes'    <<<"$info"; then Pn+=("paired|$mac|$name|")
+  else                                           Nn+=("new|$mac|$name|"); fi
+done < <($BT devices 2>/dev/null)
+
+for e in "${Cn[@]}" "${Pn[@]}" "${Nn[@]}"; do
+  IFS='|' read -r st mac name extra <<<"$e"
+  case $st in
+    connected) add dev connected "$mac" "$name" "●  $name$extra  - connected" ;;
+    paired)    add dev paired    "$mac" "$name" "○  $name  - paired" ;;
+    new)       add dev new       "$mac" "$name" "◌  $name  - new" ;;
+  esac
+done
+
+add act scan  "" "" "⟳  Scan for new devices (8 s)"
+add act off   "" "" "⏻  Turn Bluetooth off"
+add act adv   "" "" "⚙  Advanced (blueman)"
+
+idx=$(pick "Bluetooth ❯ " 14) || exit 0
+[ -z "$idx" ] && exit 0
+
+if [ "${KIND[$idx]}" = act ]; then
+  case "${ST[$idx]}" in
+    scan) note "Scanning for 8 seconds…" "Put your device in pairing mode"
+          $BT --timeout 8 scan on >/dev/null 2>&1; exec "$0" ;;
+    off)  $BT power off >/dev/null; refresh; note "Bluetooth off" ;;
+    adv)  if command -v blueman-manager >/dev/null; then exec blueman-manager
+          else exec "$HOME/.config/niri/scripts/term" -e bluetoothctl; fi ;;
+  esac
+  exit 0
+fi
+
+mac=${MAC[$idx]}; name=${NAME[$idx]}
+case "${ST[$idx]}" in
+  connected)
+    if $BT disconnect "$mac" >/dev/null 2>&1; then note "Disconnected" "$name"; else note "Couldn't disconnect" "$name"; fi ;;
+  paired)
+    note "Connecting…" "$name"
+    if timeout 25 $BT connect "$mac" 2>&1 | grep -q 'Connection successful'; then note "Connected" "$name"
+    else note "Couldn't connect" "Is $name on and in range?"; fi ;;
+  new)
+    note "Pairing…" "$name"
+    if timeout 45 $BT pair "$mac" 2>&1 | grep -q 'Pairing successful'; then
+      $BT trust "$mac" >/dev/null 2>&1
+      if timeout 25 $BT connect "$mac" 2>&1 | grep -q 'Connection successful'; then note "Paired & connected" "$name"
+      else note "Paired, but couldn't connect" "$name"; fi
+    else
+      note "Pairing failed" "Put $name in pairing mode and try again"
+    fi ;;
+esac
+refresh

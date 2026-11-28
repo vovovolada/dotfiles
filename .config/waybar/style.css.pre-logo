@@ -1,0 +1,58 @@
+* {
+  font-family: "JetBrains Mono", "Symbols Nerd Font";
+  font-size: 13px;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+
+window#waybar {
+  background: rgba(15, 18, 22, 0.78);
+  color: #e6edf3;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#workspaces button {
+  padding: 0 12px;
+  color: #8b95a1;
+  background: transparent;
+}
+#workspaces button.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+#window { color: #8b95a1; font-style: italic; padding-left: 10px; }
+
+#clock, #wireplumber, #cpu, #network, #bluetooth,
+#backlight, #battery, #tray, #custom-power {
+  padding: 0 10px;
+}
+
+#battery.warning  { color: #f0c674; }
+#battery.critical { color: #e06c75; }
+#custom-cat { min-width: 32px; min-height: 32px; background-repeat: no-repeat; background-position: center; }
+#custom-cat.p0 { margin-right: 120px; }
+#custom-cat.p1 { margin-right: 108px; }
+#custom-cat.p2 { margin-right: 96px; }
+#custom-cat.p3 { margin-right: 84px; }
+#custom-cat.p4 { margin-right: 72px; }
+#custom-cat.p5 { margin-right: 60px; }
+#custom-cat.p6 { margin-right: 48px; }
+#custom-cat.p7 { margin-right: 36px; }
+#custom-cat.p8 { margin-right: 24px; }
+#custom-cat.p9 { margin-right: 12px; }
+#custom-cat.p10 { margin-right: 0px; }
+#custom-cat.right1 { background-image: url("/home/wortexer/.config/waybar/neko/right1.png"); }
+#custom-cat.right2 { background-image: url("/home/wortexer/.config/waybar/neko/right2.png"); }
+#custom-cat.left1 { background-image: url("/home/wortexer/.config/waybar/neko/left1.png"); }
+#custom-cat.left2 { background-image: url("/home/wortexer/.config/waybar/neko/left2.png"); }
+#custom-cat.mati2 { background-image: url("/home/wortexer/.config/waybar/neko/mati2.png"); }
+#custom-cat.mati3 { background-image: url("/home/wortexer/.config/waybar/neko/mati3.png"); }
+#custom-cat.sleep1 { background-image: url("/home/wortexer/.config/waybar/neko/sleep1.png"); }
+#custom-cat.sleep2 { background-image: url("/home/wortexer/.config/waybar/neko/sleep2.png"); }
+#custom-cat.awake { background-image: url("/home/wortexer/.config/waybar/neko/awake.png"); }
+#custom-cat.pose1 { background-image: url("/home/wortexer/.config/waybar/neko3/pose1.png"); }
+#custom-cat.pose2 { background-image: url("/home/wortexer/.config/waybar/neko3/pose2.png"); }
+#custom-cat.pose3 { background-image: url("/home/wortexer/.config/waybar/neko3/pose3.png"); }

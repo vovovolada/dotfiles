@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+c=$(printf '%s\n' "Lock" "Suspend" "Log out" "Reboot" "Power off" \
+    | fuzzel --dmenu --prompt "Power ❯ " --lines 5 --width 24) || exit 0
+case "$c" in
+  "Lock")      exec "$HOME/.config/niri/scripts/lock" ;;
+  "Suspend")   loginctl suspend   || systemctl suspend ;;
+  "Log out")   niri msg action quit --skip-confirmation ;;
+  "Reboot")    loginctl reboot    || systemctl reboot   || reboot ;;
+  "Power off") loginctl poweroff  || systemctl poweroff || poweroff ;;
+esac

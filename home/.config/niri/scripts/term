@@ -1,0 +1,5 @@
+#!/bin/sh
+for t in foot alacritty kitty ghostty wezterm konsole gnome-terminal xterm; do
+  command -v "$t" >/dev/null 2>&1 && exec "$t" "$@"
+done
+notify-send "No terminal emulator found" "emerge gui-apps/foot" 2>/dev/null

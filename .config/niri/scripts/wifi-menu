@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Wi-Fi picker: fuzzel + nmcli.   Needs NetworkManager running.
+APP="Wi-Fi"
+. "$HOME/.config/niri/scripts/menu-lib.sh"
+TERM_BIN="$HOME/.config/niri/scripts/term"
+
+command -v nmcli >/dev/null || { note "NetworkManager missing" "emerge net-misc/networkmanager"; exit 1; }
+nmcli general status >/dev/null 2>&1 || { note "NetworkManager isn't running" "start it: rc-service NetworkManager start"; exit 1; }
+
+if [ "$(nmcli radio wifi 2>/dev/null)" = "disabled" ]; then
+  rfkill unblock wifi 2>/dev/null; sleep 0.3
+  if [ "$(nmcli radio wifi)" = "disabled" ]; then
+    LINE=("⏻  Turn Wi-Fi on")
+    pick "Wi-Fi is off ❯ " 1 >/dev/null || exit 0
+    nmcli radio wifi on; sleep 2
+  fi
+fi
+
+nmcli device wifi rescan >/dev/null 2>&1 &    # fresh results show up next time
+
+declare -a KIND SSID SEC LINE
+declare -A SEEN
+add() { KIND+=("$1"); SSID+=("$2"); SEC+=("$3"); LINE+=("$4"); }
+
+bars() {
+  local s=${1:-0}
+  if   (( s >= 75 )); then echo "▂▄▆█"
+  elif (( s >= 50 )); then echo "▂▄▆·"
+  elif (( s >= 25 )); then echo "▂▄··"
+  else                     echo "▂···"; fi
+}
+
+while IFS=: read -r inuse signal sec ssid; do
+  [ -z "$ssid" ] && continue
+  [ -n "${SEEN[$ssid]:-}" ] && continue
+  SEEN[$ssid]=1
+  mark=" "; [ "$inuse" = "*" ] && mark="●"
+  if [ -z "$sec" ] || [ "$sec" = "--" ]; then sec=open; fi
+  add net "$ssid" "$sec" "$(printf '%s %-30s %s  %s' "$mark" "$ssid" "$(bars "$signal")" "$sec")"
+done < <(nmcli -t --escape no -f IN-USE,SIGNAL,SECURITY,SSID device wifi list 2>/dev/null | sort -t: -k2,2 -nr)
+
+add act rescan "" "⟳  Rescan networks"
+if nmcli -t -f TYPE,STATE device | grep -q '^wifi:connected$'; then add act disconnect "" "✕  Disconnect"; fi
+add act off "" "⏻  Turn Wi-Fi off"
+add act adv "" "⚙  Advanced (nmtui)"
+
+idx=$(pick "Wi-Fi ❯ " 14) || exit 0
+[ -z "$idx" ] && exit 0
+
+prompt_password() {
+  if fuzzel --help 2>&1 | grep -q -- '--prompt-only'; then
+    fuzzel --dmenu --password --prompt-only "Password for $1 ❯ " --width 44
+  else
+    fuzzel --dmenu --password --lines 0 --width 44 --prompt "Password for $1 ❯ " </dev/null
+  fi
+}
+
+connect() {
+  local ssid=$1 sec=$2 out rc pass created=0
+  note "Connecting…" "$ssid"
+  if nmcli -t --escape no -f NAME,TYPE connection show | grep -Fxq -- "$ssid:802-11-wireless"; then
+    out=$(nmcli connection up id "$ssid" 2>&1); rc=$?
+  elif [ "$sec" = open ]; then
+    created=1; out=$(nmcli device wifi connect "$ssid" 2>&1); rc=$?
+  else
+    pass=$(prompt_password "$ssid") || exit 0
+    [ -z "$pass" ] && exit 0
+    created=1; out=$(nmcli device wifi connect "$ssid" password "$pass" 2>&1); rc=$?
+  fi
+  if [ $rc -eq 0 ]; then
+    note "Connected" "$ssid"
+  else
+    [ $created -eq 1 ] && nmcli connection delete id "$ssid" >/dev/null 2>&1   # don't keep a broken profile
+    note "Couldn't connect to $ssid" "$(printf '%s' "$out" | head -c 160)"
+  fi
+}
+
+case "${KIND[$idx]}" in
+  net) connect "${SSID[$idx]}" "${SEC[$idx]}" ;;
+  act) case "${SSID[$idx]}" in
+         rescan)     nmcli device wifi rescan >/dev/null 2>&1; note "Scanning…"; sleep 3; exec "$0" ;;
+         disconnect) dev=$(nmcli -t -f DEVICE,TYPE,STATE device | awk -F: '$2=="wifi" && $3=="connected"{print $1; exit}')
+                     nmcli device disconnect "$dev" >/dev/null 2>&1 && note "Disconnected" ;;
+         off)        nmcli radio wifi off; note "Wi-Fi turned off" ;;
+         adv)        exec "$TERM_BIN" -e nmtui ;;
+       esac ;;
+esac

@@ -1,0 +1,129 @@
+input {
+    keyboard { xkb { layout "us"; }; }
+    touchpad { tap; natural-scroll; }
+}
+prefer-no-csd
+hotkey-overlay { skip-at-startup; }
+cursor { xcursor-theme "Bibata-Modern-Classic"; xcursor-size 24; }
+
+layout {
+    gaps 16
+    center-focused-column "never"
+    default-column-width { proportion 0.5; }
+    focus-ring { off; }
+    border { width 2; active-color "#8a9bb0"; inactive-color "#1c2430"; }
+}
+
+window-rule {
+    geometry-corner-radius 3
+    clip-to-geometry true
+}
+
+// fake workspaces 1-9 like the bar in the screenshot
+workspace "1"
+workspace "2"
+workspace "3"
+workspace "4"
+workspace "5"
+workspace "6"
+workspace "7"
+workspace "8"
+workspace "9"
+
+spawn-at-startup "sh" "-c" "swaybg -m fill -i $HOME/Pictures/wall.jpg"
+spawn-at-startup "waybar"
+spawn-at-startup "sh" "-c" "gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark; gsettings set org.gnome.desktop.interface cursor-theme Bibata-Modern-Classic; gsettings set org.gnome.desktop.interface cursor-size 24; gsettings set org.gnome.desktop.interface font-name 'Noto Sans 10'; gsettings set org.gnome.desktop.interface color-scheme prefer-dark"
+
+binds {
+    Mod+Alt+Left  { spawn "sh" "-c" "$HOME/.local/bin/osd.sh kbd-down"; }
+    Mod+Alt+Right { spawn "sh" "-c" "$HOME/.local/bin/osd.sh kbd-up"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "sh" "-c" "$HOME/.local/bin/osd.sh vol-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "sh" "-c" "$HOME/.local/bin/osd.sh vol-down"; }
+    XF86AudioMute        allow-when-locked=true { spawn "sh" "-c" "$HOME/.local/bin/osd.sh vol-mute"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "sh" "-c" "$HOME/.local/bin/osd.sh bri-up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "sh" "-c" "$HOME/.local/bin/osd.sh bri-down"; }
+    XF86KbdBrightnessUp   allow-when-locked=true { spawn "sh" "-c" "$HOME/.local/bin/osd.sh kbd-up"; }
+    XF86KbdBrightnessDown allow-when-locked=true { spawn "sh" "-c" "$HOME/.local/bin/osd.sh kbd-down"; }
+    Mod+Alt+Up   { spawn "sh" "-c" "$HOME/.local/bin/osd.sh bri-up"; }
+    Mod+Alt+Down { spawn "sh" "-c" "$HOME/.local/bin/osd.sh bri-down"; }
+Mod+Space { spawn "fuzzel"; }
+Mod+E { spawn "kitty"; }
+Mod+B { spawn "firefox"; }
+Mod+Q { close-window; }
+    Mod+V { toggle-window-floating; }
+    Mod+F { maximize-column; }
+    Mod+Shift+E { quit; }
+    Mod+H { focus-column-left; }
+    Mod+L { focus-column-right; }
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+L { move-column-right; }
+    Print { screenshot; }
+    Mod+Shift+Return { spawn "kitty" "--class" "fetch" "-e" "sh" "-c" "fastfetch; exec $SHELL"; }
+    Mod+Alt+L { spawn "swaylock"; }
+    Mod+1 { focus-workspace "1"; }
+    Mod+Shift+1 { move-column-to-workspace "1"; }
+    Mod+2 { focus-workspace "2"; }
+    Mod+Shift+2 { move-column-to-workspace "2"; }
+    Mod+3 { focus-workspace "3"; }
+    Mod+Shift+3 { move-column-to-workspace "3"; }
+    Mod+4 { focus-workspace "4"; }
+    Mod+Shift+4 { move-column-to-workspace "4"; }
+    Mod+5 { focus-workspace "5"; }
+    Mod+Shift+5 { move-column-to-workspace "5"; }
+    Mod+6 { focus-workspace "6"; }
+    Mod+Shift+6 { move-column-to-workspace "6"; }
+    Mod+7 { focus-workspace "7"; }
+    Mod+Shift+7 { move-column-to-workspace "7"; }
+    Mod+8 { focus-workspace "8"; }
+    Mod+Shift+8 { move-column-to-workspace "8"; }
+    Mod+9 { focus-workspace "9"; }
+    Mod+Shift+9 { move-column-to-workspace "9"; }
+}
+
+
+// >>> fix-look
+window-rule {
+    match app-id="^fetch$"
+    open-floating true
+    default-column-width { fixed 780; }
+    default-window-height { fixed 400; }
+    default-floating-position x=40 y=40 relative-to="bottom-left"
+}
+window-rule {
+    match title="^Picture-in-Picture$"
+    open-floating true
+    default-floating-position x=40 y=60 relative-to="top-right"
+}
+// <<< fix-look
+
+// smooth animations (hover-focus movement stays off)
+animations {
+    horizontal-view-movement {
+        off
+    }
+    window-movement {
+        off
+    }
+    window-resize {
+        off
+    }
+}
+
+
+// >>> calendar
+window-rule {
+    match app-id="^calendar$"
+    open-floating true
+    default-floating-position x=0 y=8 relative-to="bottom"
+}
+// <<< calendar
+
+spawn-at-startup "gentoo-pipewire-launcher"
+
+environment {
+    XDG_DATA_DIRS "/home/wortexer/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share"
+}
+spawn-at-startup "/home/wortexer/.local/bin/eww" "open-many" "media" "sysinfo"
+spawn-at-startup "sh" "-c" "rm -f $XDG_RUNTIME_DIR/wob.sock; mkfifo $XDG_RUNTIME_DIR/wob.sock; tail -f $XDG_RUNTIME_DIR/wob.sock | wob"

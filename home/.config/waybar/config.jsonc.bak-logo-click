@@ -1,0 +1,58 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "margin": "6 8 0 8",
+  "modules-left": ["image#logo", "niri/workspaces", "niri/window"],
+  "modules-center": ["clock"],
+  "modules-right": [
+    "wireplumber", "cpu", "network", "bluetooth",
+    "backlight", "battery", "tray", "custom/power"
+  ],
+
+  "image#logo": { "path": "@HOME@/.config/waybar/bonsoo-logo.png", "size": 28, "tooltip": false, "on-click": "@HOME@/.config/waybar/launcher.sh" },
+  "niri/workspaces": { "format": "{index}" },
+  "niri/window": { "format": "{title}", "max-length": 40 },
+  "custom/cat": { "exec": "@HOME@/runcat.sh", "return-type": "json", "format": "{}" },
+
+  "clock": { "format": "󰥔  {:%H:%M}", "on-click": "@HOME@/.config/eww/scripts/clock-toggle.sh" },
+
+  "wireplumber": {
+    "format": "󰕾 {volume}%",
+    "format-muted": "󰝟 muted",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+
+  "cpu": { "format": "󰻠 {usage}%", "interval": 3 },
+
+  "network": {
+    "format-wifi": "󰖩 {essid}",
+    "format-ethernet": "󰈀",
+    "format-disconnected": "󰖪",
+    "tooltip-format": "{ifname}: {ipaddr}"
+  },
+
+  "bluetooth": {
+    "format": "󰂯",
+    "format-off": "󰂲",
+    "format-connected": "󰂱",
+    "tooltip-format": "{status}"
+  },
+
+  "backlight": { "format": "󰃟 {percent}%" },
+
+  "battery": {
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+    "states": { "warning": 25, "critical": 12 }
+  },
+
+  "tray": { "spacing": 8 },
+
+  "custom/power": {
+    "format": "⏻",
+    "tooltip": false,
+    "on-click": "niri msg action quit"
+  }
+}

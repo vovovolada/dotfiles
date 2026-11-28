@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+if bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
+  bluetoothctl power off >/dev/null
+else
+  rfkill unblock bluetooth 2>/dev/null; sleep 0.4
+  bluetoothctl power on >/dev/null
+fi
+pkill -RTMIN+8 waybar 2>/dev/null

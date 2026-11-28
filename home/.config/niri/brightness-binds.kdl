@@ -1,0 +1,4 @@
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+    Mod+Alt+Up   { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    Mod+Alt+Down { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }

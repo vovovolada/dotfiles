@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Waybar JSON for the bluetooth pill
+ICON='\uf293'
+j() { printf '{"text":"%s","class":"%s","tooltip":"%s"}\n' "$1" "$2" "$3"; }
+esc() { sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
+
+command -v bluetoothctl >/dev/null || { j "$ICON ?" missing "bluetoothctl not installed (net-wireless/bluez USE=cli)"; exit 0; }
+
+show=$(timeout 3 bluetoothctl show 2>&1)
+if ! grep -q 'Controller' <<<"$show"; then
+  j "$ICON  n/a" missing "No Bluetooth adapter found\\nCheck: rfkill list, rc-service bluetooth status, kernel/firmware"
+  exit 0
+fi
+if ! grep -q 'Powered: yes' <<<"$show"; then
+  j "$ICON" off "Bluetooth is off\\nRight-click to turn on"
+  exit 0
+fi
+
+out=$(timeout 3 bluetoothctl devices Connected 2>&1)
+if grep -qiE 'invalid|usage|unknown|not available' <<<"$out"; then out=$(timeout 3 bluetoothctl devices 2>/dev/null); fi
+
+count=0; first=""; tip=""
+while read -r _ mac name; do
+  [ -n "$mac" ] || continue
+  info=$(timeout 2 bluetoothctl info "$mac" 2>/dev/null)
+  grep -q 'Connected: yes' <<<"$info" || continue
+  name=$(printf '%s' "$name" | esc)
+  bat=$(sed -n 's/.*Battery Percentage:.*(\([0-9]*\)).*/\1/p' <<<"$info")
+  count=$((count+1))
+  if [ -z "$first" ]; then first="$name"; [ -n "$bat" ] && first="$name $bat%"; fi
+  tip="${tip}${name}${bat:+ ($bat%)}\\n"
+done <<<"$out"
+
+if [ "$count" -eq 0 ]; then
+  j "$ICON" on "Bluetooth on - nothing connected\\nLeft: devices   Right: on/off   Middle: blueman"
+else
+  extra=""; [ "$count" -gt 1 ] && extra=" +$((count-1))"
+  tip=${tip%\\n}
+  j "$ICON  $first$extra" connected "$tip"
+fi

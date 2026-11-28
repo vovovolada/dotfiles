@@ -1,0 +1,1 @@
+    Mod+Alt+L allow-when-locked=false { spawn "swaylock" "-f"; }

@@ -1,0 +1,75 @@
+* {
+  font-family: "JetBrains Mono", "Symbols Nerd Font";
+  font-size: 13px;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+
+window#waybar {
+  background: rgba(15, 18, 22, 0.78);
+  color: #e6edf3;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#workspaces button {
+  padding: 0 12px;
+  color: #8b95a1;
+  background: transparent;
+}
+#workspaces button.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+#window { color: #8b95a1; font-style: italic; padding-left: 10px; }
+
+#clock, #wireplumber, #cpu, #network, #bluetooth,
+#backlight, #battery, #tray, #custom-power {
+  padding: 0 10px;
+}
+
+#battery.warning  { color: #f0c674; }
+#battery.critical { color: #e06c75; }
+#custom-cat { min-width: 32px; min-height: 32px; background-repeat: no-repeat; background-position: center; }
+#custom-cat.right1 { background-image: url("/home/wortexer/.config/waybar/neko/right1.png"); }
+#custom-cat.right2 { background-image: url("/home/wortexer/.config/waybar/neko/right2.png"); }
+#custom-cat.left1 { background-image: url("/home/wortexer/.config/waybar/neko/left1.png"); }
+#custom-cat.left2 { background-image: url("/home/wortexer/.config/waybar/neko/left2.png"); }
+#custom-cat.mati2 { background-image: url("/home/wortexer/.config/waybar/neko/mati2.png"); }
+#custom-cat.mati3 { background-image: url("/home/wortexer/.config/waybar/neko/mati3.png"); }
+#custom-cat.sleep1 { background-image: url("/home/wortexer/.config/waybar/neko/sleep1.png"); }
+#custom-cat.sleep2 { background-image: url("/home/wortexer/.config/waybar/neko/sleep2.png"); }
+#custom-cat.awake { background-image: url("/home/wortexer/.config/waybar/neko/awake.png"); }
+#custom-cat.p0 { margin-right: 240px; }
+#custom-cat.p1 { margin-right: 232px; }
+#custom-cat.p2 { margin-right: 224px; }
+#custom-cat.p3 { margin-right: 216px; }
+#custom-cat.p4 { margin-right: 208px; }
+#custom-cat.p5 { margin-right: 200px; }
+#custom-cat.p6 { margin-right: 192px; }
+#custom-cat.p7 { margin-right: 184px; }
+#custom-cat.p8 { margin-right: 176px; }
+#custom-cat.p9 { margin-right: 168px; }
+#custom-cat.p10 { margin-right: 160px; }
+#custom-cat.p11 { margin-right: 152px; }
+#custom-cat.p12 { margin-right: 144px; }
+#custom-cat.p13 { margin-right: 136px; }
+#custom-cat.p14 { margin-right: 128px; }
+#custom-cat.p15 { margin-right: 120px; }
+#custom-cat.p16 { margin-right: 112px; }
+#custom-cat.p17 { margin-right: 104px; }
+#custom-cat.p18 { margin-right: 96px; }
+#custom-cat.p19 { margin-right: 88px; }
+#custom-cat.p20 { margin-right: 80px; }
+#custom-cat.p21 { margin-right: 72px; }
+#custom-cat.p22 { margin-right: 64px; }
+#custom-cat.p23 { margin-right: 56px; }
+#custom-cat.p24 { margin-right: 48px; }
+#custom-cat.p25 { margin-right: 40px; }
+#custom-cat.p26 { margin-right: 32px; }
+#custom-cat.p27 { margin-right: 24px; }
+#custom-cat.p28 { margin-right: 16px; }
+#custom-cat.p29 { margin-right: 8px; }
+#custom-cat.p30 { margin-right: 0px; }
