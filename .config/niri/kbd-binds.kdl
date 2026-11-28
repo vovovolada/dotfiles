@@ -1,2 +1,0 @@
-    Mod+Alt+Left  { spawn "sh" "-c" "$HOME/.local/bin/osd.sh kbd-down"; }
-    Mod+Alt+Right { spawn "sh" "-c" "$HOME/.local/bin/osd.sh kbd-up"; }

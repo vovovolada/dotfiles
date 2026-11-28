@@ -1,7 +1,0 @@
-#!/bin/sh
-LOCK="$HOME/.config/niri/scripts/lock"
-exec swayidle -w \
-  timeout 300 "$LOCK" \
-  timeout 600 'niri msg action power-off-monitors' \
-  resume 'niri msg action power-on-monitors' \
-  before-sleep "$LOCK"
